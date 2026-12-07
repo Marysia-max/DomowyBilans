@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block title %}Płatności cykliczne{% endblock %}
+
+{% block content %}
+
+<h2>Płatności cykliczne i umowy</h2>
+
+<p class="muted">
+    Zarządzaj abonamentami, rachunkami i regularnymi wpływami.
+    Możesz ustawić promocję, zmienić kwotę, zakończyć naliczanie
+    lub odnowić umowę.
+</p>
+
+<section class="section">
+    <h3>Dodaj nową płatność lub wpływ</h3>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Rodzaj
+            <select name="kind" required>
+                <option value="expense">Wydatek</option>
+                <option value="income">Dochód</option>
+            </select>
+        </label>
+
+        <label>
+            Nazwa
+            <input name="name"
+                   maxlength="80"
+                   placeholder="np. Abonament telefoniczny"
+                   required>
+        </label>
+
+        <label>
+            Kwota standardowa (zł)
+            <input type="number"
+                   name="amount"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="np. 100,00"
+                   required>
+            <small>Ta kwota będzie obowiązywać po zakończeniu promocji.</small>
+        </label>
+
+        <label>
+            Kategoria
+            <select name="category" required>
+                {% for c in categories %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Domownik
+            <select name="member" required>
+                {% for m in members %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Powtarzanie
+            <select name="frequency" required>
+                <option value="monthly">Co miesiąc</option>
+                <option value="quarterly">Co 3 miesiące</option>
+                <option value="yearly">Co rok</option>
+                <option value="weekly">Co tydzień</option>
+            </select>
+        </label>
+
+        <label>
+            Data rozpoczęcia
+            <input type="date"
+                   name="start_date"
+                   value="{{ today }}"
+                   required>
+        </label>
+
+        <label>
+            Data zakończenia umowy
+            <small>(opcjonalnie)</small>
+            <input type="date" name="end_date">
+        </label>
+
+        <div class="full">
+            <h3>Promocja (opcjonalnie)</h3>
+            <p class="muted">
+                Jeśli masz rabat, wpisz niższą kwotę i datę zakończenia promocji.
+                Po tej dacie aplikacja automatycznie wróci do kwoty standardowej.
+            </p>
+        </div>
+
+        <label>
+            Kwota promocyjna (zł)
+            <input type="number"
+                   name="promo_amount"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="np. 60,00">
+        </label>
+
+        <label>
+            Promocja obowiązuje do
+            <input type="date" name="promo_until">
+        </label>
+
+        <div class="full">
+            <button class="btn" type="submit">
+                Dodaj do płatności cyklicznych
+            </button>
+        </div>
+
+    </form>
+</section>
+
+
+<section class="section">
+    <h3>Twoje płatności i umowy</h3>
+
+    {% if items %}
+
+    {% for item in items %}
+
+    <div class="section" style="margin-bottom: 20px;">
+
+        <div class="table-wrap">
+            <table>
+                <tbody>
+
+                    <tr>
+                        <th>Nazwa</th>
+                        <td>
+                            <strong>{{ item.name }}</strong>
+                            <small class="table-subtitle">
+                                {{ item.category }}
+                                ·
+                                {{ 'Dochód' if item.kind == 'income' else 'Wydatek' }}
+                            </small>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Domownik</th>
+                        <td>{{ item.member }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Powtarzanie</th>
+                        <td>
+                            {{
+                                {
+                                    'monthly': 'Co miesiąc',
+                                    'quarterly': 'Co 3 miesiące',
+                                    'yearly': 'Co rok',
+                                    'weekly': 'Co tydzień'
+                                }[item.frequency]
+                            }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Następny termin</th>
+                        <td>{{ item.next }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Koniec umowy</th>
+                        <td>{{ item.end }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Kwota standardowa</th>
+                        <td>
+                            <strong>{{ item.amount|pln }}</strong>
+                        </td>
+                    </tr>
+
+                    {% if item.scheduled_amount is not none %}
+                    <tr>
+                        <th>Zaplanowana nowa kwota</th>
+                        <td>
+                            <strong>{{ item.scheduled_amount|pln }}</strong>
+                            <small class="table-subtitle">
+                                Obowiązuje od: {{ item.scheduled_amount_from }}
+                            </small>
+                        </td>
+                    </tr>
+                    {% endif %}
+
+                    {% if item.promo_amount is not none %}
+                    <tr>
+                        <th>Kwota promocyjna</th>
+                        <td>
+                            {{ item.promo_amount|pln }}
+
+                            {% if item.promo_active %}
+                            <span class="badge badge-income">
+                                Promocja aktywna
+                            </span>
+                            {% else %}
+                            <span class="badge">
+                                Promocja zakończona
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Koniec promocji</th>
+                        <td>{{ item.promo_until }}</td>
+                    </tr>
+                    {% endif %}
+
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            {% if item.active %}
+                            <span class="badge badge-income">Aktywna</span>
+                            {% else %}
+                            <span class="badge">Zakończona / zatrzymana</span>
+                            {% endif %}
+
+                            {% if item.end_warning %}
+                            <p class="muted">
+                                Uwaga: umowa kończy się za
+                                {{ item.days_to_end }} dni.
+                            </p>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+
+        <details style="margin-top: 15px;">
+            <summary><strong>Edytuj kwotę, promocję lub umowę</strong></summary>
+
+            <form method="post"
+                  action="{{ url_for('edytuj_platnosc', item_id=item.id) }}"
+                  class="form-grid"
+                  style="margin-top: 15px;">
+
+                <label>
+                    Kwota standardowa (zł)
+                    <input type="number"
+                           name="amount"
+                           min="0.01"
+                           step="0.01"
+                           value="{{ '%.2f'|format(item.amount) }}"
+                           required>
+                </label>
+
+                <label>
+                    Kwota promocyjna (zł)
+                    <input type="number"
+                           name="promo_amount"
+                           min="0.01"
+                           step="0.01"
+                           value="{% if item.promo_amount is not none %}{{ '%.2f'|format(item.promo_amount) }}{% endif %}"
+                           placeholder="Pozostaw puste, jeśli brak promocji">
+                </label>
+
+                <label>
+                    Promocja obowiązuje do
+                    <input type="date"
+                           name="promo_until"
+                           value="{{ item.promo_until_iso }}">
+                </label>
+
+                <div class="full">
+                    <h4>Zaplanowana zmiana kwoty</h4>
+                    <p class="muted">
+                        Możesz ustawić nową kwotę, która zacznie obowiązywać
+                        od wybranego dnia. Dotychczasowe transakcje pozostaną
+                        bez zmian. Jeśli chcesz usunąć zaplanowaną zmianę,
+                        wyczyść oba pola.
+                    </p>
+                </div>
+
+                <label>
+                    Nowa kwota od wybranego dnia (zł)
+                    <input type="number"
+                           name="scheduled_amount"
+                           min="0.01"
+                           step="0.01"
+                           value="{% if item.scheduled_amount is not none %}{{ '%.2f'|format(item.scheduled_amount) }}{% endif %}"
+                           placeholder="np. 5000,00">
+                </label>
+
+                <label>
+                    Nowa kwota obowiązuje od
+                    <input type="date"
+                           name="scheduled_amount_from"
+                           value="{{ item.scheduled_amount_from_iso }}">
+                </label>
+
+                <label>
+                    Data zakończenia umowy
+                    <input type="date"
+                           name="end_date"
+                           value="{{ item.end_iso }}">
+                </label>
+
+                <div class="full">
+                    <button class="btn" type="submit">
+                        Zapisz zmiany
+                    </button>
+                </div>
+
+            </form>
+        </details>
+
+
+        <div style="margin-top: 15px;">
+
+            {% if item.active %}
+            <form method="post"
+                  action="{{ url_for('zatrzymaj_platnosc', item_id=item.id) }}"
+                  class="action-form"
+                  onsubmit="return confirm('Zatrzymać kolejne naliczanie tej płatności?')">
+
+                <button class="btn-icon" type="submit">
+                    Zatrzymaj naliczanie
+                </button>
+            </form>
+            {% endif %}
+
+
+            {% if item.can_renew %}
+            <form method="post"
+                  action="{{ url_for('odnow_platnosc', item_id=item.id) }}"
+                  class="action-form">
+
+                <label>
+                    Na jaki okres chcesz odnowić umowę?
+                    <select name="months" required>
+                        <option value="6">6 miesięcy</option>
+                        <option value="12">1 rok</option>
+                        <option value="24" selected>2 lata</option>
+                        <option value="36">3 lata</option>
+                        <option value="60">5 lat</option>
+                    </select>
+                </label>
+
+                <button class="btn-icon" type="submit">
+                    Odnów umowę
+                </button>
+            </form>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    {% else %}
+
+    <p class="empty">
+        Nie dodano jeszcze płatności cyklicznych.
+    </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

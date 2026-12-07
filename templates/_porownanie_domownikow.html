@@ -1,0 +1,841 @@
+<style>
+    .compare-page {
+        --compare-green: #234b3b;
+        --compare-light: #edf4ee;
+        --compare-muted: #718078;
+        --compare-border: #e7e9df;
+        --compare-red: #c0654b;
+    }
+
+    .compare-heading {
+        margin-bottom: 25px;
+    }
+
+    .compare-heading h2 {
+        color: var(--compare-green);
+        font-size: 29px;
+        margin: 0 0 5px;
+    }
+
+    .compare-heading p {
+        color: var(--compare-muted);
+        margin: 0;
+    }
+
+    .compare-section {
+        background: #fff;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 22px;
+        border: 1px solid var(--compare-border);
+        box-shadow: 0 5px 18px rgba(35, 75, 59, .05);
+        min-width: 0;
+    }
+
+    .compare-section h2 {
+        color: var(--compare-green);
+        margin: 0 0 18px;
+        font-size: 20px;
+    }
+
+    .compare-section h3 {
+        color: var(--compare-green);
+    }
+
+    .compare-description {
+        color: var(--compare-muted);
+        font-size: 13px;
+        margin-top: -12px;
+        margin-bottom: 20px;
+    }
+
+    .compare-filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        align-items: end;
+    }
+
+    .compare-filters label {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-weight: 600;
+        color: var(--compare-green);
+    }
+
+    .compare-filters select,
+    .compare-filters input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .compare-members {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--compare-border);
+    }
+
+    .compare-members-title {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: var(--compare-green);
+    }
+
+    .member-checkboxes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .member-checkboxes label {
+        display: flex;
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+        padding: 9px 14px;
+        background: #f6f7f3;
+        border: 1px solid var(--compare-border);
+        border-radius: 9px;
+        cursor: pointer;
+        color: #263b32;
+        font-weight: 500;
+    }
+
+    .member-checkboxes label:has(input:checked) {
+        background: var(--compare-light);
+        border-color: #9dbba4;
+    }
+
+    .member-checkboxes input {
+        width: auto;
+        accent-color: var(--compare-green);
+    }
+
+    .compare-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .compare-actions button {
+        border: 0;
+        background: var(--compare-green);
+        color: white;
+        padding: 11px 22px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .compare-actions button:hover {
+        background: #18392c;
+    }
+
+    .compare-period {
+        display: inline-block;
+        padding: 7px 12px;
+        background: var(--compare-light);
+        color: var(--compare-green);
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .compare-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+        gap: 15px;
+    }
+
+    .compare-card {
+        background: #fff;
+        border: 1px solid var(--compare-border);
+        border-radius: 13px;
+        padding: 19px;
+        min-width: 0;
+    }
+
+    .compare-person-card {
+        border-top: 4px solid #65a77d;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .compare-person-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 18px rgba(35, 75, 59, .08);
+    }
+
+    .compare-person-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--compare-green);
+        margin-bottom: 18px;
+    }
+
+    .compare-stat {
+        margin-bottom: 15px;
+    }
+
+    .compare-stat:last-child {
+        margin-bottom: 0;
+    }
+
+    .compare-stat-label {
+        display: block;
+        color: var(--compare-muted);
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+
+    .compare-stat-value {
+        display: block;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--compare-green);
+        overflow-wrap: anywhere;
+    }
+
+    .compare-stat-value.expense {
+        color: var(--compare-red);
+    }
+
+    .compare-stat-value.income {
+        color: #3f8a5a;
+    }
+
+    .compare-stat-small {
+        color: var(--compare-muted);
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .compare-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .compare-chart-card {
+        background: #fff;
+        border: 1px solid var(--compare-border);
+        border-radius: 13px;
+        padding: 20px;
+        min-width: 0;
+    }
+
+    .compare-chart-card h3 {
+        margin: 0 0 5px;
+        font-size: 16px;
+    }
+
+    .compare-chart-card p {
+        color: var(--compare-muted);
+        font-size: 12px;
+        margin: 0 0 15px;
+    }
+
+    .compare-chart-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+    }
+
+    .compare-chart-wide {
+        margin-top: 20px;
+    }
+
+    .compare-chart-wide .compare-chart-container {
+        height: 340px;
+    }
+
+    .compare-table-wrap {
+        overflow-x: auto;
+    }
+
+    .compare-table {
+        width: 100%;
+        min-width: 450px;
+        border-collapse: collapse;
+    }
+
+    .compare-table th {
+        background: #f2f5ef;
+        color: var(--compare-green);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 13px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .compare-table td {
+        padding: 13px;
+        border-bottom: 1px solid var(--compare-border);
+        font-size: 14px;
+    }
+
+    .compare-table tbody tr:hover {
+        background: #fafbf8;
+    }
+
+    .compare-table td:not(:first-child) {
+        font-weight: 600;
+    }
+
+    .compare-insights {
+        display: grid;
+        gap: 10px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .compare-insights li {
+        background: #f3f7f2;
+        border-left: 4px solid #65a77d;
+        border-radius: 8px;
+        padding: 13px 15px;
+        color: #344b3d;
+        font-size: 14px;
+    }
+
+    .compare-shared-card {
+        background: #f5f7f2;
+        border: 1px solid var(--compare-border);
+        border-radius: 12px;
+        padding: 19px;
+    }
+
+    .compare-shared-card span {
+        display: block;
+        color: var(--compare-muted);
+        font-size: 13px;
+    }
+
+    .compare-shared-card strong {
+        display: block;
+        font-size: 24px;
+        color: var(--compare-green);
+        margin-top: 5px;
+    }
+
+    .compare-empty {
+        color: var(--compare-muted);
+        padding: 15px 0;
+    }
+
+    .compare-divider {
+        border: 0;
+        border-top: 1px solid var(--compare-border);
+        margin: 16px 0;
+    }
+
+    @media (max-width: 750px) {
+        .compare-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .compare-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .compare-section {
+            padding: 18px;
+        }
+
+        .compare-heading h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="compare-page">
+
+    <div class="compare-heading">
+ <h1></h1>
+        <h2>Porównanie domowników</h2>
+        <p>Analizuj dochody, wydatki i nawyki finansowe poszczególnych osób.</p>
+    </div>
+
+    <section class="compare-section">
+        <h2>Ustawienia porównania</h2>
+        <p class="compare-description">
+            Wybierz okres oraz osoby, których finanse chcesz porównać.
+        </p>
+
+        <form method="GET" action="{{ url_for('domownicy') }}">
+
+            <div class="compare-filters">
+                <label for="period">
+                    Okres porównania
+                    <select name="period" id="period">
+                        <option value="month" {% if period == 'month' %}selected{% endif %}>Bieżący miesiąc</option>
+                        <option value="3months" {% if period == '3months' %}selected{% endif %}>Ostatnie 3 miesiące</option>
+                        <option value="6months" {% if period == '6months' %}selected{% endif %}>Ostatnie 6 miesięcy</option>
+                        <option value="year" {% if period == 'year' %}selected{% endif %}>Ostatnie 12 miesięcy</option>
+                        <option value="custom" {% if period == 'custom' %}selected{% endif %}>Własny zakres dat</option>
+                    </select>
+                </label>
+
+                <label for="start_date">
+                    Data początkowa
+                    <input type="date" name="start_date" id="start_date"
+                           value="{{ start_date.isoformat() }}">
+                </label>
+
+                <label for="end_date">
+                    Data końcowa
+                    <input type="date" name="end_date" id="end_date"
+                           value="{{ end_date.isoformat() }}">
+                </label>
+            </div>
+
+            <div class="compare-members">
+                <span class="compare-members-title">Wybierz domowników:</span>
+
+                {% if members %}
+                    <div class="member-checkboxes">
+                        {% for member in members %}
+                        <label>
+                            <input type="checkbox"
+                                   name="member_ids"
+                                   value="{{ member.id }}"
+                                   {% if member.id|string in selected_ids %}checked{% endif %}>
+                            {{ member.name }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="compare-empty">Nie dodano jeszcze domowników.</p>
+                {% endif %}
+            </div>
+
+            <div class="compare-actions">
+                <button type="submit">Porównaj domowników</button>
+            </div>
+        </form>
+    </section>
+
+    {% if comparison %}
+
+    <section class="compare-section">
+        <h2>Podsumowanie finansowe</h2>
+
+        <div class="compare-period">
+            Analizowany okres:
+            {{ start_date.strftime('%d.%m.%Y') }} –
+            {{ end_date.strftime('%d.%m.%Y') }}
+        </div>
+
+        <div class="compare-cards">
+            {% for person in comparison %}
+            <div class="compare-card compare-person-card">
+                <div class="compare-person-name">{{ person.name }}</div>
+
+                <div class="compare-stat">
+                    <span class="compare-stat-label">Łączne wydatki</span>
+                    <strong class="compare-stat-value expense">{{ person.expense|pln }}</strong>
+                </div>
+
+                <div class="compare-stat">
+                    <span class="compare-stat-label">Łączne dochody</span>
+                    <strong class="compare-stat-value income">{{ person.income|pln }}</strong>
+                </div>
+
+                <hr class="compare-divider">
+
+                <div class="compare-stat">
+                    <span class="compare-stat-label">Pozostało z dochodów</span>
+                    <strong class="compare-stat-value">{{ person.balance|pln }}</strong>
+                </div>
+
+                <div class="compare-stat-small">
+                    Liczba transakcji: <strong>{{ person.count }}</strong>
+                </div>
+
+                <div class="compare-stat-small">
+                    Średnie wydatki miesięczne:
+                    <strong>{{ person.average|pln }}</strong>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="compare-section">
+        <h2>Wykresy i analiza</h2>
+        <p class="compare-description">
+            Wizualne porównanie sytuacji finansowej wybranych domowników.
+        </p>
+
+        <div class="compare-chart-grid">
+            <div class="compare-chart-card">
+                <h3>Dochody i wydatki</h3>
+                <p>Porównanie łącznych kwot dla każdej osoby</p>
+                <div class="compare-chart-container">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="compare-chart-card">
+                <h3>Struktura wydatków</h3>
+                <p>Łączne wydatki według kategorii wszystkich wybranych osób</p>
+                <div class="compare-chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="compare-chart-card compare-chart-wide">
+            <h3>Wydatki w kolejnych miesiącach</h3>
+            <p>Jak zmieniały się wydatki poszczególnych domowników?</p>
+            <div class="compare-chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section class="compare-section">
+        <h2>Porównanie wydatków według kategorii</h2>
+
+        {% if category_rows %}
+        <div class="compare-table-wrap">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Kategoria</th>
+                        {% for person in comparison %}
+                        <th>{{ person.name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in category_rows %}
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        {% for amount in row.amounts %}
+                        <td>{{ amount|pln }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="compare-empty">Brak wydatków przypisanych do wybranych domowników.</p>
+        {% endif %}
+    </section>
+
+    <section class="compare-section">
+        <h2>Zmiana wydatków w kolejnych miesiącach</h2>
+
+        {% if monthly_rows %}
+        <div class="compare-table-wrap">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Miesiąc</th>
+                        {% for person in comparison %}
+                        <th>{{ person.name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in monthly_rows %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        {% for amount in row.amounts %}
+                        <td>{{ amount|pln }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="compare-empty">Brak danych miesięcznych.</p>
+        {% endif %}
+    </section>
+
+    <section class="compare-section">
+        <h2>Największe pojedyncze wydatki</h2>
+
+        <div class="compare-cards">
+            {% for person in comparison %}
+            <div class="compare-card">
+                <div class="compare-person-name">{{ person.name }}</div>
+
+                {% if person.largest_expense %}
+                    <div class="compare-stat">
+                        <span class="compare-stat-label">Największy wydatek</span>
+                        <strong class="compare-stat-value expense">
+                            {{ person.largest_expense.amount|pln }}
+                        </strong>
+                    </div>
+                    <strong>{{ person.largest_expense.description }}</strong>
+                    <p class="compare-stat-small">
+                        {{ person.largest_expense.date.strftime('%d.%m.%Y') }}
+                    </p>
+                {% else %}
+                    <p class="compare-empty">Brak wydatków w wybranym okresie.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if insights %}
+    <section class="compare-section">
+        <h2>Automatyczne wnioski</h2>
+        <p class="compare-description">
+            Najważniejsze obserwacje wynikające z porównania.
+        </p>
+        <ul class="compare-insights">
+            {% for insight in insights %}
+            <li>{{ insight }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% else %}
+
+    <section class="compare-section">
+        <h2>Brak danych do porównania</h2>
+        <p class="compare-empty">
+            Dodaj domowników i przypisz do nich transakcje,
+            aby zobaczyć porównanie finansowe.
+        </p>
+    </section>
+
+    {% endif %}
+
+    <section class="compare-section">
+        <h2>Finanse wspólne</h2>
+        <p class="compare-description">
+            Wspólne dochody i wydatki są prezentowane osobno
+            i nie są doliczane do indywidualnych wyników.
+        </p>
+
+        <div class="compare-cards">
+            <div class="compare-shared-card">
+                <span>Wspólne dochody</span>
+                <strong>{{ shared_income|pln }}</strong>
+            </div>
+
+            <div class="compare-shared-card">
+                <span>Wspólne wydatki</span>
+                <strong>{{ shared_expense|pln }}</strong>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+{% if comparison %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const people = [
+        {% for person in comparison %}
+        {
+            name: {{ person.name|tojson }},
+            income: {{ person.income|tojson }},
+            expense: {{ person.expense|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const categories = [
+        {% for row in category_rows %}
+        {
+            name: {{ row.name|tojson }},
+            amounts: {{ row.amounts|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const monthly = [
+        {% for row in monthly_rows %}
+        {
+            label: {{ row.label|tojson }},
+            amounts: {{ row.amounts|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const palette = [
+        "#4779bd",
+        "#65a77d",
+        "#d58b75",
+        "#d5b35f",
+        "#8b78b8",
+        "#69a9a8",
+        "#c47d9b",
+        "#8296a8",
+        "#a3a85d",
+        "#bd966c"
+    ];
+
+    Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.color = "#718078";
+
+    const moneyTooltip = {
+        callbacks: {
+            label: function(context) {
+                return context.dataset.label + ": " +
+                    Number(context.raw).toLocaleString("pl-PL", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + " zł";
+            }
+        }
+    };
+
+    // Wykres 1: dochody i wydatki domowników
+    const incomeCanvas = document.getElementById("incomeExpenseChart");
+
+    if (incomeCanvas) {
+        new Chart(incomeCanvas, {
+            type: "bar",
+            data: {
+                labels: people.map(person => person.name),
+                datasets: [
+                    {
+                        label: "Dochody",
+                        data: people.map(person => person.income),
+                        backgroundColor: "#65a77d",
+                        borderRadius: 6
+                    },
+                    {
+                        label: "Wydatki",
+                        data: people.map(person => person.expense),
+                        backgroundColor: "#d58b75",
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: moneyTooltip
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value => value.toLocaleString("pl-PL") + " zł"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Wykres 2: wydatki według kategorii
+    const categoryCanvas = document.getElementById("categoryChart");
+
+    if (categoryCanvas) {
+        const categoryTotals = categories.map(category => {
+            return category.amounts.reduce(
+                (sum, amount) => sum + Number(amount || 0), 0
+            );
+        });
+
+        const categoryNames = categories.map(category => category.name);
+
+        new Chart(categoryCanvas, {
+            type: "doughnut",
+            data: {
+                labels: categoryNames,
+                datasets: [{
+                    data: categoryTotals,
+                    backgroundColor: palette,
+                    borderWidth: 2,
+                    borderColor: "#ffffff",
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    Number(context.raw).toLocaleString("pl-PL", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }) + " zł";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Wykres 3: wydatki w kolejnych miesiącach
+    const monthlyCanvas = document.getElementById("monthlyChart");
+
+    if (monthlyCanvas) {
+        const monthlyDatasets = people.map((person, index) => ({
+            label: person.name,
+            data: monthly.map(row => Number(row.amounts[index] || 0)),
+            borderColor: palette[index % palette.length],
+            backgroundColor: palette[index % palette.length],
+            tension: 0.3,
+            fill: false,
+            pointRadius: 4,
+            pointHoverRadius: 6
+        }));
+
+        new Chart(monthlyCanvas, {
+            type: "line",
+            data: {
+                labels: monthly.map(row => row.label),
+                datasets: monthlyDatasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: moneyTooltip
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value => value.toLocaleString("pl-PL") + " zł"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endif %}

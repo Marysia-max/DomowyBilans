@@ -181,3 +181,20 @@ tbody tr:hover { background: #fafaf5; }
     .card { transition: none; }
     .card:hover { transform: none; }
 }
+
+/* ---------- Nowe funkcje: saldo, płatności i domownicy ---------- */
+.balance-strip { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:15px 18px; margin:0 0 22px; background:#edf4ee; border:1px solid #d6e5d8; border-radius:12px; }
+.balance-strip span { color:var(--muted); font-size:14px; }
+.balance-strip strong { color:var(--green); font-size:21px; }
+.balance-strip small { color:var(--muted); margin-left:auto; }
+.balance-cell { color:var(--green); font-weight:600; white-space:nowrap; }
+.action-form { display:flex; align-items:center; gap:6px; margin-top:7px; flex-wrap:wrap; }
+.action-form select { width:auto; min-width:90px; padding:6px 8px; font-size:12px; }
+.member-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+.member-card { display:grid; grid-template-columns:48px 1fr; grid-template-rows:auto auto; align-items:center; column-gap:12px; padding:16px; border:1px solid var(--border); border-radius:12px; text-decoration:none; color:var(--text); background:#fff; transition:transform .15s, box-shadow .15s; }
+.member-card:hover { transform:translateY(-2px); box-shadow:0 5px 18px #0000000c; }
+.member-avatar { grid-row:span 2; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; background:var(--green-soft); color:var(--green); font-weight:700; font-size:20px; }
+.member-name { font-weight:700; }
+.member-link { color:var(--muted); font-size:12px; margin-top:3px; }
+.back-link { color:var(--green); text-decoration:none; font-size:14px; }
+@media (max-width:750px) { .balance-strip small { width:100%; margin-left:0; } }

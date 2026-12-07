@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Statystyki – {{ stats.member.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('domownicy') }}" class="back-link">← Wróć do domowników</a></p>
+<h2>Finanse: {{ stats.member.name }}</h2>
+<div class="cards">
+    <div class="card"><p>Przychody łącznie</p><h2 class="plus">{{ stats.income|pln }}</h2></div>
+    <div class="card"><p>Wydatki łącznie</p><h2 class="minus">{{ stats.expense|pln }}</h2></div>
+    <div class="card"><p>Saldo</p><h2>{{ stats.balance|pln }}</h2></div>
+</div>
+<div class="two-col">
+    <section class="section"><h3>Przychody i wydatki – ostatnie 6 miesięcy</h3><div class="chart-box"><canvas id="memberFlow"></canvas></div></section>
+    <section class="section"><h3>Struktura wydatków według kategorii</h3>{% if stats.category_chart.labels %}<div class="chart-box"><canvas id="memberCategories"></canvas></div>{% else %}<p class="empty">Brak wydatków do przedstawienia.</p>{% endif %}</section>
+</div>
+<section class="section"><h3>Ostatnie transakcje</h3>
+{% if stats.transactions %}<div class="table-wrap"><table><thead><tr><th>Data</th><th>Opis</th><th>Kategoria</th><th>Rodzaj</th><th class="num">Kwota</th><th class="num">Saldo po transakcji</th></tr></thead><tbody>
+{% for t in stats.transactions %}<tr><td>{{ t.date }}</td><td>{{ t.description }}</td><td>{{ t.category }}</td><td>{{ 'Dochód' if t.kind == 'income' else 'Wydatek' }}</td><td class="num amount {{ 'plus' if t.kind == 'income' else 'minus' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|pln }}</td><td class="num">{{ t.running_balance|pln }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">Ten domownik nie ma jeszcze transakcji.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const flow = {{ stats.chart|tojson }};
+new Chart(document.getElementById('memberFlow'), {type:'bar',data:{labels:flow.labels,datasets:[{label:'Przychody',data:flow.income,backgroundColor:'#65a77d',borderRadius:5},{label:'Wydatki',data:flow.expense,backgroundColor:'#d58b75',borderRadius:5}]},options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>v+' zł'}}}}});
+const cats = {{ stats.category_chart|tojson }};
+const catCanvas = document.getElementById('memberCategories');
+if (catCanvas && cats.labels.length) new Chart(catCanvas,{type:'doughnut',data:{labels:cats.labels,datasets:[{data:cats.values,backgroundColor:['#65a77d','#d58b75','#86a6a0','#d6b66c','#8295bd','#b28bbd','#9da7a0']}]},options:{maintainAspectRatio:false}});
+</script>
+{% endblock %}

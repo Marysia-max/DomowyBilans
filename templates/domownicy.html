@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Domownicy{% endblock %}
+
+{% block content %}
+<h2>Domownicy</h2>
+
+<section class="section">
+    <h3>Dodaj nowego domownika</h3>
+
+    <form method="POST" action="{{ url_for('domownicy') }}">
+        <input type="text"
+               name="name"
+               placeholder="Imię domownika"
+               maxlength="40"
+               required>
+
+        <button type="submit" class="btn btn-primary">
+            Dodaj domownika
+        </button>
+    </form>
+</section>
+
+<section class="section">
+    <h3>Osoby w gospodarstwie domowym</h3>
+
+    <div class="member-grid">
+        {% for member in household_members %}
+
+        <div class="member-card">
+
+            <a href="{{ url_for('statystyki_domownika', member_id=member.id) }}">
+                <span class="member-avatar">{{ member.name[:1]|upper }}</span>
+                <span class="member-name">{{ member.name }}</span>
+                <span class="member-link">Zobacz statystyki →</span>
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('usun_domownika', member_id=member.id) }}"
+                  onsubmit="return confirm('UWAGA! Usunięcie domownika spowoduje również usunięcie wszystkich jego przychodów, wydatków i płatności. Czy na pewno chcesz kontynuować?');">
+
+                <button type="submit" class="btn btn-danger">
+                    Usuń domownika
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+        <p class="empty">Nie dodano jeszcze domowników.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% include "_porownanie_domownikow.html" %}
+
+{% endblock %}

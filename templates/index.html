@@ -51,7 +51,7 @@
         <div class="event">
             <span class="event-date">{{ t.date }}</span>
             <span class="event-name">{{ t.description }}<small>{{ t.category }} · {{ t.member }}</small></span>
-            <span class="amount {{ 'plus' if t.kind == 'income' else 'minus' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|pln }}</span>
+            <span class="amount {{ 'plus' if t.kind == 'income' else 'minus' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|pln }}<small class="table-subtitle">Saldo: {{ t.running_balance|pln }}</small></span>
         </div>
         {% else %}
         <p class="empty">Nie dodano jeszcze żadnych transakcji.</p>

@@ -15,9 +15,9 @@
                 <p>Centrum zarządzania finansami Twojego domu</p>
             </div>
             <nav aria-label="Główna nawigacja">
-                {% set links = [('index', 'Pulpit'), ('transakcje', 'Transakcje'), ('budzet', 'Budżet i cele'), ('symulacje', 'Symulacje')] %}
+                {% set links = [('index', 'Pulpit'), ('transakcje', 'Transakcje'), ('platnosci', 'Płatności cykliczne'), ('domownicy', 'Domownicy'), ('budzet', 'Budżet i cele'), ('symulacje', 'Symulacje')] %}
                 {% for endpoint, label in links %}
-                <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+                <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint or (endpoint=='domownicy' and request.endpoint=='statystyki_domownika' ) %}class="active" aria-current="page" {% endif %}>{{ label }}</a>
                 {% endfor %}
             </nav>
         </div>

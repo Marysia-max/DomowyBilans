@@ -1,0 +1,21 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Baza danych (jeśli nie chcesz jej publikować)
+# *.db
+
+# Środowiska wirtualne
+venv/
+.venv/
+
+# System
+.DS_Store
+Thumbs.db
